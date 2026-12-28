@@ -1,0 +1,1134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src 'none';">
+<title>NMAP LAB | Interactive Nmap Simulator</title>
+
+<style>
+:root {
+    --bg: #0b1117;
+    --panel: #111b24;
+    --panel2: #15232e;
+    --border: #263744;
+    --text: #e4edf2;
+    --muted: #8497a5;
+    --green: #54c7a5;
+    --green2: #2d9d80;
+    --red: #e87979;
+    --yellow: #e7bd70;
+    --blue: #72aee6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+    min-height: 100vh;
+}
+
+button, input { font: inherit; }
+
+button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 10px 14px;
+    transition: .2s;
+}
+
+button:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+header {
+    border-bottom: 1px solid var(--border);
+    background: #0e171f;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--green);
+}
+
+.logo span { color: var(--text); }
+
+.header-tag {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 20px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 20px 60px;
+}
+
+.hero { margin-bottom: 28px; }
+
+.hero h1 {
+    font-size: clamp(25px, 4vw, 38px);
+    margin: 0 0 10px;
+    letter-spacing: 1px;
+}
+
+.hero h1 span { color: var(--green); }
+
+.hero p {
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 720px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.notice {
+    border: 1px solid #315847;
+    background: #10241f;
+    color: #a8dfc9;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.section-title {
+    font-size: 14px;
+    color: var(--green);
+    letter-spacing: 1px;
+    margin: 0 0 15px;
+}
+
+.targets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.target {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.target:hover, .target.active {
+    border-color: var(--green);
+    background: #14251f;
+}
+
+.target h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: var(--green);
+}
+
+.target p {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.difficulty {
+    display: inline-block;
+    font-size: 10px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #263744;
+    color: #c3d2dc;
+}
+
+.target-address {
+    color: var(--blue);
+    font-size: 12px;
+    margin-top: 12px;
+    word-break: break-all;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1.4fr .8fr;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.panel-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--green);
+}
+
+.panel-body { padding: 17px; }
+
+.field-label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    background: #091119;
+    border: 1px solid var(--border);
+    color: var(--green);
+    border-radius: 6px;
+    padding: 13px;
+    outline: none;
+}
+
+input:focus { border-color: var(--green); }
+
+.command-row {
+    display: flex;
+    gap: 9px;
+}
+
+.command-row input { flex: 1; min-width: 0; }
+
+.run-btn {
+    background: var(--green2);
+    color: #07140f;
+    border-color: var(--green2);
+    font-weight: bold;
+    min-width: 95px;
+}
+
+.run-btn:hover {
+    background: var(--green);
+    color: #07140f;
+}
+
+.examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.examples button {
+    font-size: 10px;
+    padding: 7px 9px;
+    color: var(--muted);
+}
+
+.target-info {
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+.target-info strong { color: var(--text); }
+
+.status {
+    display: inline-block;
+    color: var(--green);
+    font-size: 10px;
+    background: #18352c;
+    padding: 4px 7px;
+    border-radius: 4px;
+}
+
+.progress-wrap {
+    display: none;
+    margin-top: 20px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.progress {
+    width: 100%;
+    height: 7px;
+    background: #263744;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--green);
+    transition: width .2s linear;
+}
+
+.scan-stage {
+    margin-top: 10px;
+    color: var(--green);
+    font-size: 11px;
+    min-height: 17px;
+}
+
+.output-panel { margin-top: 20px; }
+
+.terminal {
+    background: #070d12;
+    min-height: 240px;
+    padding: 17px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #b8c9d1;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.terminal .green { color: var(--green); }
+.terminal .yellow { color: var(--yellow); }
+.terminal .red { color: var(--red); }
+
+.explanation {
+    display: none;
+    padding: 18px;
+    border-top: 1px solid var(--border);
+    font-family: Arial, sans-serif;
+}
+
+.explanation h3 {
+    color: var(--green);
+    font-size: 14px;
+    margin-top: 0;
+}
+
+.explanation p {
+    color: #b8c9d1;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.explanation ul {
+    color: #b8c9d1;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.command-reference {
+    margin-top: 28px;
+}
+
+.reference-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.reference-item {
+    padding: 13px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.reference-item code {
+    color: var(--green);
+    font-size: 12px;
+}
+
+.reference-item p {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 25px;
+    line-height: 1.8;
+}
+
+@media(max-width: 800px) {
+    .targets { grid-template-columns: 1fr; }
+    .workspace { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 500px) {
+    header { padding: 16px; }
+    .header-tag { display: none; }
+    .container { padding: 22px 13px 40px; }
+    .command-row { flex-direction: column; }
+    .run-btn { width: 100%; }
+    .reference-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NMAP <span>LAB</span></div>
+    <div class="header-tag">INTERACTIVE LEARNING ENVIRONMENT</div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>Explore Networks.<br><span>Learn Nmap.</span></h1>
+        <p>
+            An interactive Nmap learning simulator.
+            Practice command syntax, explore fictional environments,
+            and understand scan results through realistic simulations.
+        </p>
+    </section>
+
+    <div class="notice">
+        <strong>Educational Simulation Only</strong><br>
+        This environment does not execute real Nmap scans or system commands.
+        All targets, services, and results are fictional and generated locally.
+        No external network connections are made.
+    </div>
+
+    <h2 class="section-title">01 / SELECT A VIRTUAL TARGET</h2>
+
+    <section class="targets">
+
+        <div class="target active" data-target="NORTHSTAR">
+            <h3>NORTHSTAR</h3>
+            <span class="difficulty">BEGINNER</span>
+            <p>Windows Server environment. Learn common Windows services and network ports.</p>
+            <div class="target-address">northstar.lab.fake</div>
+        </div>
+
+        <div class="target" data-target="IRONVAULT">
+            <h3>IRONVAULT</h3>
+            <span class="difficulty">INTERMEDIATE</span>
+            <p>Ubuntu Linux environment. Explore SSH, FTP, web services, and databases.</p>
+            <div class="target-address">ironvault.lab.fake</div>
+        </div>
+
+        <div class="target" data-target="BLACKRIDGE">
+            <h3>BLACKRIDGE</h3>
+            <span class="difficulty">ADVANCED</span>
+            <p>Mixed enterprise environment with multiple services and virtual hosts.</p>
+            <div class="target-address">blackridge.lab.fake</div>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">02 / COMMAND SIMULATOR</h2>
+
+    <section class="workspace">
+
+        <div class="panel">
+            <div class="panel-head">
+                <span>TERMINAL / COMMAND INPUT</span>
+                <span class="status">SIMULATED</span>
+            </div>
+
+            <div class="panel-body">
+                <label class="field-label" for="command">
+                    ENTER AN NMAP COMMAND
+                </label>
+
+                <div class="command-row">
+                    <input
+                        id="command"
+                        type="text"
+                        maxlength="220"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="nmap -sV northstar.lab.fake"
+                    >
+                    <button class="run-btn" id="runBtn">RUN</button>
+                </div>
+
+                <div class="examples">
+                    <button data-command="nmap -sV northstar.lab.fake">Service Scan</button>
+                    <button data-command="nmap -p- northstar.lab.fake">All Ports</button>
+                    <button data-command="nmap -F northstar.lab.fake">Fast Scan</button>
+                    <button data-command="nmap -O ironvault.lab.fake">OS Detection</button>
+                    <button data-command="nmap -A blackridge.lab.fake">Aggressive</button>
+                </div>
+
+                <div class="progress-wrap" id="progressWrap">
+                    <div class="progress-label">
+                        <span id="progressText">Initializing simulation...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="scan-stage" id="scanStage"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <span>VIRTUAL TARGET INFORMATION</span>
+                <span class="status">LOCAL DATA</span>
+            </div>
+
+            <div class="panel-body">
+                <div class="target-info" id="targetInfo"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel output-panel">
+        <div class="panel-head">
+            <span>03 / SIMULATED SCAN OUTPUT</span>
+            <button id="clearBtn">CLEAR OUTPUT</button>
+        </div>
+
+        <div class="terminal" id="output">NMAP LAB Simulator v1.0
+
+Welcome to the virtual scanning environment.
+
+Select a target and enter a supported Nmap command.
+
+No real network operations will be performed.
+
+Ready.</div>
+
+        <div class="explanation" id="explanation">
+            <h3>LEARNING NOTES</h3>
+            <div id="explanationContent"></div>
+        </div>
+    </section>
+
+    <section class="command-reference">
+        <h2 class="section-title">04 / COMMAND REFERENCE</h2>
+
+        <div class="reference-grid">
+            <div class="reference-item">
+                <code>-sV</code>
+                <p>Simulates service and version detection.</p>
+            </div>
+            <div class="reference-item">
+                <code>-sS</code>
+                <p>Simulates a SYN scan result.</p>
+            </div>
+            <div class="reference-item">
+                <code>-sT</code>
+                <p>Simulates a TCP connect scan.</p>
+            </div>
+            <div class="reference-item">
+                <code>-sU</code>
+                <p>Simulates UDP port results.</p>
+            </div>
+            <div class="reference-item">
+                <code>-p 80,443</code>
+                <p>Selects specific virtual ports.</p>
+            </div>
+            <div class="reference-item">
+                <code>-p-</code>
+                <p>Simulates scanning all TCP ports.</p>
+            </div>
+            <div class="reference-item">
+                <code>-F</code>
+                <p>Simulates a fast scan of common ports.</p>
+            </div>
+            <div class="reference-item">
+                <code>-O</code>
+                <p>Displays fictional operating system information.</p>
+            </div>
+            <div class="reference-item">
+                <code>-A</code>
+                <p>Combines several simulated detection features.</p>
+            </div>
+            <div class="reference-item">
+                <code>-sn</code>
+                <p>Simulates host discovery without port results.</p>
+            </div>
+            <div class="reference-item">
+                <code>-Pn</code>
+                <p>Assumes the fictional target is online.</p>
+            </div>
+            <div class="reference-item">
+                <code>--open</code>
+                <p>Displays only simulated open ports.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    NMAP LAB — Learn Nmap. Explore Safely.<br>
+    A fictional cybersecurity learning environment. No real scanning.
+</footer>
+
+<script>
+"use strict";
+
+/*
+    NMAP LAB SIMULATION ENGINE
+
+    This application:
+    - Does not execute shell commands.
+    - Does not launch Nmap.
+    - Does not perform DNS lookups.
+    - Does not make network requests.
+    - Does not evaluate player input as JavaScript.
+    - Uses local fictional scenario data only.
+*/
+
+const scenarios = {
+
+    NORTHSTAR: {
+        name: "NORTHSTAR",
+        host: "northstar.lab.fake",
+        os: "Microsoft Windows Server",
+        difficulty: "Beginner",
+        description: "Corporate Windows Server environment.",
+        ports: [
+            [80, "tcp", "http", "Microsoft IIS httpd 10.0"],
+            [135, "tcp", "msrpc", "Microsoft Windows RPC"],
+            [139, "tcp", "netbios-ssn", "Microsoft Windows netbios-ssn"],
+            [445, "tcp", "microsoft-ds", "Microsoft Windows SMB"],
+            [3389, "tcp", "ms-wbt-server", "Microsoft Terminal Services"],
+            [1433, "tcp", "ms-sql-s", "Microsoft SQL Server"],
+            [5985, "tcp", "wsman", "Microsoft HTTPAPI httpd 2.0"]
+        ],
+        closed: [21, 22, 23, 25, 53, 110, 443, 8080]
+    },
+
+    IRONVAULT: {
+        name: "IRONVAULT",
+        host: "ironvault.lab.fake",
+        os: "Ubuntu Linux",
+        difficulty: "Intermediate",
+        description: "Linux server hosting web and database services.",
+        ports: [
+            [21, "tcp", "ftp", "vsftpd 3.0.5"],
+            [22, "tcp", "ssh", "OpenSSH 9.6p1 Ubuntu"],
+            [25, "tcp", "smtp", "Postfix smtpd"],
+            [80, "tcp", "http", "Apache httpd 2.4.58"],
+            [3306, "tcp", "mysql", "MySQL 8.0.36"],
+            [8080, "tcp", "http-proxy", "nginx 1.24.0"]
+        ],
+        closed: [23, 53, 110, 139, 443, 445, 3389]
+    },
+
+    BLACKRIDGE: {
+        name: "BLACKRIDGE",
+        host: "blackridge.lab.fake",
+        os: "Mixed Windows / Linux Enterprise",
+        difficulty: "Advanced",
+        description: "Fictional enterprise environment with multiple services.",
+        ports: [
+            [22, "tcp", "ssh", "OpenSSH 9.3"],
+            [53, "tcp", "domain", "ISC BIND 9.18"],
+            [80, "tcp", "http", "nginx 1.24.0"],
+            [139, "tcp", "netbios-ssn", "Samba smbd"],
+            [443, "tcp", "https", "nginx 1.24.0"],
+            [445, "tcp", "microsoft-ds", "Samba smbd"],
+            [1433, "tcp", "ms-sql-s", "Microsoft SQL Server"],
+            [3306, "tcp", "mysql", "MySQL 8.0"],
+            [8080, "tcp", "http-proxy", "Apache Tomcat 10.1"],
+            [8443, "tcp", "https-alt", "Jetty 12"]
+        ],
+        closed: [21, 23, 25, 110, 3389]
+    }
+
+};
+
+const allowedOptions = new Set([
+    "-sV", "-sS", "-sT", "-sU",
+    "-sA", "-sW", "-sN", "-sF", "-sX",
+    "-O", "-A", "-F", "-sn", "-Pn",
+    "-sC", "-n", "-R", "-v",
+    "-T0", "-T1", "-T2", "-T3", "-T4", "-T5",
+    "--open", "--reason", "--traceroute",
+    "--version-light", "--version-all",
+    "--osscan-guess"
+]);
+
+const targetElements = document.querySelectorAll(".target");
+const commandInput = document.getElementById("command");
+const runButton = document.getElementById("runBtn");
+const output = document.getElementById("output");
+const targetInfo = document.getElementById("targetInfo");
+const progressWrap = document.getElementById("progressWrap");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const progressPercent = document.getElementById("progressPercent");
+const scanStage = document.getElementById("scanStage");
+const explanation = document.getElementById("explanation");
+const explanationContent = document.getElementById("explanationContent");
+
+let selectedTarget = "NORTHSTAR";
+let running = false;
+let generatedAliases = new Map();
+
+function getTargetInfo() {
+    return scenarios[selectedTarget];
+}
+
+function updateTargetInfo() {
+    const target = getTargetInfo();
+
+    targetInfo.textContent =
+        "TARGET: " + target.name + "\n" +
+        "HOST: " + target.host + "\n" +
+        "PLATFORM: " + target.os + "\n" +
+        "DIFFICULTY: " + target.difficulty + "\n" +
+        "STATUS: READY\n\n" +
+        "DESCRIPTION:\n" + target.description + "\n\n" +
+        "ENVIRONMENT: FICTIONAL\n" +
+        "NETWORK ACCESS: DISABLED";
+}
+
+targetElements.forEach(element => {
+    element.addEventListener("click", () => {
+        if (running) return;
+
+        targetElements.forEach(item => item.classList.remove("active"));
+        element.classList.add("active");
+
+        selectedTarget = element.dataset.target;
+        updateTargetInfo();
+    });
+});
+
+function getVirtualHost(inputHost) {
+
+    const clean = inputHost.toLowerCase();
+
+    for (const key of Object.keys(scenarios)) {
+        if (clean === scenarios[key].host) {
+            return scenarios[key];
+        }
+    }
+
+    if (!generatedAliases.has(clean)) {
+        const number = Math.floor(100 + Math.random() * 900);
+        generatedAliases.set(clean, "node-" + number + ".lab.fake");
+    }
+
+    const alias = generatedAliases.get(clean);
+
+    return {
+        ...scenarios[selectedTarget],
+        host: alias
+    };
+}
+
+function parseCommand(raw) {
+
+    if (!raw || raw.length > 220) {
+        throw new Error("Command is empty or too long.");
+    }
+
+    if (/[^a-zA-Z0-9.\-_:\/,\s]/.test(raw)) {
+        throw new Error("Unsupported characters detected.");
+    }
+
+    const parts = raw.trim().split(/\s+/);
+
+    if (parts[0] !== "nmap") {
+        throw new Error("Only the simulated Nmap command is supported.");
+    }
+
+    if (parts.length < 2 || parts.length > 25) {
+        throw new Error("Invalid command structure.");
+    }
+
+    const options = [];
+    let portSelection = null;
+    let topPorts = null;
+    let hostInput = null;
+
+    for (let i = 1; i < parts.length; i++) {
+
+        const token = parts[i];
+
+        if (token === "-p") {
+            const value = parts[++i];
+
+            if (!value || !/^(\d+(-\d+)?)(,\d+(-\d+)?)*$/.test(value)) {
+                throw new Error("Invalid port selection.");
+            }
+
+            const ranges = value.split(",");
+
+            for (const range of ranges) {
+                const numbers = range.split("-").map(Number);
+
+                if (numbers.some(n => n < 1 || n > 65535)) {
+                    throw new Error("Port number must be between 1 and 65535.");
+                }
+
+                if (numbers.length === 2 && numbers[0] > numbers[1]) {
+                    throw new Error("Invalid port range.");
+                }
+            }
+
+            portSelection = value;
+            continue;
+        }
+
+        if (token === "--top-ports") {
+            const value = parts[++i];
+
+            if (!value || !/^\d+$/.test(value)) {
+                throw new Error("Invalid --top-ports value.");
+            }
+
+            topPorts = Math.min(Number(value), 1000);
+            continue;
+        }
+
+        if (token.startsWith("-p") && /^-p\d/.test(token)) {
+            throw new Error("Use -p followed by a space and port number.");
+        }
+
+        if (allowedOptions.has(token)) {
+            options.push(token);
+            continue;
+        }
+
+        if (token.startsWith("-") || token.startsWith("--")) {
+            throw new Error("Unsupported option: " + token);
+        }
+
+        if (hostInput !== null) {
+            throw new Error("Only one virtual target is supported.");
+        }
+
+        hostInput = token;
+    }
+
+    if (!hostInput) {
+        hostInput = scenarios[selectedTarget].host;
+    }
+
+    return {
+        options,
+        portSelection,
+        topPorts,
+        target: getVirtualHost(hostInput)
+    };
+}
+
+function selectPorts(target, parsed) {
+
+    let ports = [...target.ports];
+
+    if (parsed.options.includes("-sn")) {
+        return [];
+    }
+
+    if (parsed.portSelection) {
+
+        const requested = [];
+
+        parsed.portSelection.split(",").forEach(range => {
+            const nums = range.split("-").map(Number);
+
+            if (nums.length === 1) {
+                requested.push(nums[0]);
+            } else {
+                for (let p = nums[0]; p <= nums[1] && p - nums[0] < 2000; p++) {
+                    requested.push(p);
+                }
+            }
+        });
+
+        ports = ports.filter(item => requested.includes(item[0]));
+    }
+
+    else if (parsed.topPorts !== null) {
+        ports = ports.slice(0, Math.min(parsed.topPorts, ports.length));
+    }
+
+    else if (parsed.options.includes("-F")) {
+        ports = ports.filter(item =>
+            [21, 22, 25, 53, 80, 139, 443, 445, 3306, 3389].includes(item[0])
+        );
+    }
+
+    return ports;
+}
+
+function buildOutput(parsed) {
+
+    const target = parsed.target;
+    const ports = selectPorts(target, parsed);
+    const options = parsed.options;
+
+    const lines = [];
+
+    lines.push("Starting Nmap 7.95 ( https://nmap.org )");
+    lines.push("Nmap scan report for " + target.host);
+    lines.push("Host is up (0.00" + (Math.floor(Math.random() * 9) + 1) + "s latency).");
+
+    if (options.includes("-sn")) {
+        lines.push("");
+        lines.push("Nmap done: 1 IP address (1 host up) scanned in 0.42 seconds");
+        return {
+            text: lines.join("\n"),
+            explanation: "Host discovery simulation",
+            details: "The -sn option simulates host discovery without displaying port scan results."
+        };
+    }
+
+    lines.push("");
+    lines.push("PORT      STATE  SERVICE          VERSION");
+
+    const showOpenOnly = options.includes("--open");
+
+    if (ports.length === 0) {
+        lines.push("No open ports found in the selected simulated range.");
+    }
+
+    ports.forEach(item => {
+
+        const port = item[0];
+        const protocol = item[1];
+        const service = item[2];
+        const version = item[3];
+
+        const state = "open";
+        const versionText =
+            options.includes("-sV") ||
+            options.includes("-A") ||
+            options.includes("-sC")
+            ? version
+            : "";
+
+        lines.push(
+            String(port).padEnd(9) +
+            state.padEnd(7) +
+            (service + (protocol === "udp" ? "/udp" : "")).padEnd(17) +
+            versionText
+        );
+    });
+
+    if (options.includes("-O") || options.includes("-A")) {
+        lines.push("");
+        lines.push("OS details: " + target.os + " (SIMULATED)");
+        lines.push("OS detection confidence: 96% (FICTIONAL RESULT)");
+    }
+
+    if (options.includes("-sV") || options.includes("-A")) {
+        lines.push("");
+        lines.push("Service detection performed using local scenario data.");
+    }
+
+    if (options.includes("--reason")) {
+        lines.push("");
+        lines.push("PORT STATES: Results generated from fictional scenario records.");
+    }
+
+    if (options.includes("--traceroute")) {
+        lines.push("");
+        lines.push("TRACEROUTE (SIMULATED)");
+        lines.push("1  virtual-gateway.lab.fake");
+        lines.push("2  " + target.host);
+    }
+
+    if (options.includes("-v")) {
+        lines.push("");
+        lines.push("Verbose mode: simulated scenario details displayed.");
+    }
+
+    lines.push("");
+    lines.push("Nmap done: 1 IP address (1 host up) scanned.");
+    lines.push("NOTICE: All results are fictional simulation data.");
+
+    let details = "The simulator loaded a local fictional scenario for " +
+        target.name + ". The displayed ports are not the result of a real scan.";
+
+    if (options.includes("-sV")) {
+        details += " The -sV option displays the service and version information stored in the scenario.";
+    }
+
+    if (options.includes("-O")) {
+        details += " The -O option displays fictional operating system information.";
+    }
+
+    if (options.includes("-A")) {
+        details += " The -A option combines several simulated detection features.";
+    }
+
+    return {
+        text: lines.join("\n"),
+        explanation: "Understanding the scan results",
+        details
+    };
+}
+
+function showError(message) {
+    output.textContent =
+        "NMAP LAB SIMULATOR\n\n" +
+        "[!] COMMAND REJECTED\n\n" +
+        message +
+        "\n\nOnly supported educational Nmap syntax is accepted.";
+
+    explanation.style.display = "block";
+    explanationContent.textContent =
+        "This simulator accepts a limited set of Nmap-style options. " +
+        "It never executes commands or communicates with a real target.";
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function runSimulation() {
+
+    if (running) return;
+
+    let parsed;
+
+    try {
+        parsed = parseCommand(commandInput.value);
+    } catch (error) {
+        showError(error.message);
+        return;
+    }
+
+    running = true;
+    runButton.disabled = true;
+    commandInput.disabled = true;
+
+    explanation.style.display = "none";
+    progressWrap.style.display = "block";
+
+    output.textContent =
+        "NMAP LAB SIMULATOR\n\n" +
+        "Preparing virtual scan...\n" +
+        "Loading local scenario records...\n";
+
+    const duration = 14000 + Math.floor(Math.random() * 32001);
+
+    const stages = [
+        "Initializing virtual environment...",
+        "Loading fictional target profile...",
+        "Simulating host discovery...",
+        "Processing virtual port records...",
+        "Analyzing simulated services...",
+        "Preparing terminal output..."
+    ];
+
+    const start = Date.now();
+
+    while (Date.now() - start < duration) {
+
+        const elapsed = Date.now() - start;
+        const percent = Math.min(100, Math.floor(elapsed / duration * 100));
+
+        progressBar.style.width = percent + "%";
+        progressPercent.textContent = percent + "%";
+
+        const stageIndex = Math.min(
+            stages.length - 1,
+            Math.floor(percent / 100 * stages.length)
+        );
+
+        progressText.textContent = "Simulation in progress";
+        scanStage.textContent = stages[stageIndex];
+
+        await sleep(150);
+    }
+
+    progressBar.style.width = "100%";
+    progressPercent.textContent = "100%";
+    scanStage.textContent = "Simulation completed.";
+
+    const result = buildOutput(parsed);
+
+    output.textContent = result.text;
+
+    explanation.style.display = "block";
+
+    explanationContent.textContent =
+        result.details +
+        "\n\nSelected target: " + parsed.target.host +
+        "\nScenario: " + parsed.target.name +
+        "\nExecution type: Local simulation only.";
+
+    await sleep(500);
+
+    progressWrap.style.display = "none";
+    progressBar.style.width = "0%";
+
+    running = false;
+    runButton.disabled = false;
+    commandInput.disabled = false;
+}
+
+runButton.addEventListener("click", runSimulation);
+
+commandInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        runSimulation();
+    }
+});
+
+document.querySelectorAll(".examples button").forEach(button => {
+    button.addEventListener("click", () => {
+        if (running) return;
+        commandInput.value = button.dataset.command;
+        commandInput.focus();
+    });
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    if (running) return;
+
+    output.textContent =
+        "NMAP LAB Simulator v1.0\n\nOutput cleared.\nReady.";
+
+    explanation.style.display = "none";
+});
+
+updateTargetInfo();
+
+</script>
+
+</body>
+</html>
